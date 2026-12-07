@@ -202,6 +202,8 @@ Main features:
 - Treesitter parser installation and auto-attach.
 - Neo-tree enabled with `\` reveal and `<leader>e` toggle.
 - Autopairs enabled.
+- LaTeX with VimTeX + `texlab`, and Typst with `tinymist` (see [LaTeX](#latex) below).
+- Personal plugins live in `.config/nvim/lua/custom/plugins/*.lua` and are loaded automatically.
 
 Start Neovim once to install plugins:
 
@@ -231,6 +233,34 @@ Common keymaps:
 - `grn`: LSP rename
 - `gra`: LSP code action
 - `<leader>th`: toggle LSP inlay hints when supported
+
+### LaTeX
+
+Configured in `.config/nvim/lua/custom/plugins/latex.lua`. Requirements:
+
+```sh
+sudo apt install texlive-latex-extra texlive-bibtex-extra latexmk biber   # or texlive-full
+```
+
+`texlab` is installed by Mason automatically (or run `:MasonInstall texlab`).
+
+- Compiling is done by VimTeX with `latexmk` (SyncTeX enabled); the PDF opens in zathura (`sudo apt install zathura`).
+- VimTeX is pinned to `v2.18` because VimTeX master requires Neovim >= 0.12.4. After upgrading Neovim, remove `version` from the spec and run `:lua vim.pack.update({ 'vimtex' })`.
+- Treesitter is turned off for `tex`/`bib` so that VimTeX's own syntax (math regions, conceal, motions) is used.
+- Forward search: `<Space>lv` highlights the cursor line in the PDF. Inverse search: Ctrl+click in zathura jumps to the line in Neovim.
+- The viewer method is `zathura_simple` because the `zathura` method needs `xdotool`, which does not work on Wayland.
+
+`<localleader>` is `<Space>`:
+
+| Key | Action |
+| --- | --- |
+| `<Space>ll` | Toggle continuous compile (recompiles on save) |
+| `<Space>lv` | Show the cursor line in the PDF (forward search) |
+| `<Space>lk` / `<Space>lc` | Stop compiling / clean auxiliary files |
+| `<Space>le` / `<Space>lt` | Show errors / table of contents |
+| `dse` `cse` `tse` | Delete / change / toggle `*` of the surrounding environment |
+| `ie` `ae` `i$` `a$` | Environment and math text objects |
+| `]]` `[[` | Next / previous section |
 
 Optional Kickstart example modules for debugging, linting, indent guides, and extra gitsigns mappings are present under `.config/nvim/lua/kickstart/plugins/`. Enable them from `.config/nvim/init.lua` when needed.
 

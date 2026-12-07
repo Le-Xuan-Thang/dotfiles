@@ -430,6 +430,21 @@ do
   -- - sr)'  - [S]urround [R]eplace [)] [']
   require('mini.surround').setup()
 
+  -- Move selected lines with Shift + h/j/k/l (Visual mode only)
+  require('mini.move').setup {
+    mappings = {
+      left = 'H',
+      right = 'L',
+      down = 'J',
+      up = 'K',
+      -- Keep normal-mode defaults (J joins lines, K shows hover docs, etc.)
+      line_left = '',
+      line_right = '',
+      line_down = '',
+      line_up = '',
+    },
+  }
+
   -- Simple and easy statusline.
   --  You could remove this setup call if you don't like it,
   --  and try some other statusline plugin
@@ -698,10 +713,11 @@ do
     -- gopls = {},
     pyright = {},
     tinymist = {
-      setting  = {
-        lsp_format  = 'typstyle',
+      settings = {
+        formatterMode = 'typstyle',
       },
     },
+    texlab = {}, -- LaTeX: completion, diagnostics, references (compiling is done by VimTeX)
 
     -- rust_analyzer = {},
     --
@@ -942,6 +958,10 @@ do
     callback = function(args)
       local buf, filetype = args.buf, args.match
 
+      -- VimTeX provides its own syntax highlighting (math, conceal, motions) that
+      -- treesitter highlighting would replace, so leave LaTeX files to VimTeX.
+      if filetype == 'tex' or filetype == 'plaintex' or filetype == 'bib' then return end
+
       local language = vim.treesitter.language.get_lang(filetype)
       if not language then return end
 
@@ -985,7 +1005,7 @@ do
   -- NOTE: You can add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
   --
   --  Uncomment the following line and add your plugins to `lua/custom/plugins/*.lua` to get going.
-  -- require 'custom.plugins'
+  require 'custom.plugins'
 end
 
 -- The line beneath this is called `modeline`. See `:help modeline`
